@@ -1,0 +1,45 @@
+@model List<GestionDeStock.Models.Client>
+@{
+    ViewData["Title"] = "Clients";
+    ViewData["ActivePage"] = "Clients";
+}
+
+<div class="page-header">
+    <h1 class="page-title">👥 Clients</h1>
+    <span class="stat-inline">@Model.Count clients enregistrés</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">👥</div>
+        <h3>Aucun client enregistré</h3>
+        <p>Les clients sont créés automatiquement lors des ventes.</p>
+    </div>
+}
+else
+{
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom complet</th>
+                    <th>Téléphone</th>
+                    <th>Nombre de ventes</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model)
+                {
+                    <tr>
+                        <td><span class="mono">#@c.Id</span></td>
+                        <td><strong>@c.Prenom @c.Nom</strong></td>
+                        <td class="mono">@c.NumTel</td>
+                        <td><span class="badge-neutral">@c.Ventes.Count vente(s)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

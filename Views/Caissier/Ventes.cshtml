@@ -1,0 +1,70 @@
+@model List<GestionDeStock.Models.Vente>
+@{
+    ViewData["Title"] = "Mes Ventes";
+    ViewData["ActivePage"] = "Ventes";
+}
+
+<div class="page-header">
+    <h1 class="page-title">📋 Mes Ventes</h1>
+    <p class="page-subtitle">Historique de toutes vos transactions</p>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">🛒</div>
+        <h3>Aucune vente enregistrée</h3>
+        <p>Commencez par enregistrer une nouvelle vente.</p>
+        <a href="/Caissier" class="btn btn-primary">Nouvelle vente</a>
+    </div>
+}
+else
+{
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date & Heure</th>
+                    <th>Client</th>
+                    <th>Produits</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var vente in Model)
+                {
+                    <tr>
+                        <td><span class="mono">#@vente.IdVente</span></td>
+                        <td>@vente.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>
+                            @if (vente.Client != null)
+                            {
+                                <strong>@vente.Client.Prenom @vente.Client.Nom</strong><br />
+                                <small class="text-muted">@vente.Client.NumTel</small>
+                            }
+                        </td>
+                        <td>
+                            @foreach (var vp in vente.VenteProduits)
+                            {
+                                <div class="produit-chip">@vp.Produit?.Name × @vp.Quantite</div>
+                            }
+                        </td>
+                        <td><strong class="accent">@vente.Prix.ToString("F3") DT</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="stats-row mt">
+        <div class="stat-card">
+            <span class="stat-num">@Model.Count</span>
+            <span class="stat-label">Ventes totales</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-num">@Model.Sum(v => v.Prix).ToString("F3") DT</span>
+            <span class="stat-label">Chiffre d'affaires</span>
+        </div>
+    </div>
+}

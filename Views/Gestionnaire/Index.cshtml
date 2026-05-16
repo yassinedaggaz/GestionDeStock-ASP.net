@@ -1,0 +1,70 @@
+@{
+    ViewData["Title"] = "Tableau de bord";
+    ViewData["ActivePage"] = "Dashboard";
+}
+
+<div class="page-header">
+    <h1 class="page-title">📊 Tableau de bord</h1>
+    <p class="page-subtitle">Vue d'ensemble du stock et des ventes</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card-big">
+        <div class="stat-icon">📦</div>
+        <div class="stat-data">
+            <span class="stat-num-big">@ViewBag.TotalProduits</span>
+            <span class="stat-label">Produits</span>
+        </div>
+    </div>
+    <div class="stat-card-big">
+        <div class="stat-icon">💰</div>
+        <div class="stat-data">
+            <span class="stat-num-big">@ViewBag.TotalVentes</span>
+            <span class="stat-label">Ventes</span>
+        </div>
+    </div>
+    <div class="stat-card-big">
+        <div class="stat-icon">👥</div>
+        <div class="stat-data">
+            <span class="stat-num-big">@ViewBag.TotalClients</span>
+            <span class="stat-label">Clients</span>
+        </div>
+    </div>
+    <div class="stat-card-big accent-card">
+        <div class="stat-icon">📈</div>
+        <div class="stat-data">
+            <span class="stat-num-big">@(((decimal)ViewBag.ChiffreAffaires).ToString("F3"))</span>
+            <span class="stat-label">CA Total (DT)</span>
+        </div>
+    </div>
+</div>
+
+@if ((int)ViewBag.StockBas > 0)
+{
+    <div class="alert alert-warning mt">
+        ⚠ <strong>@ViewBag.StockBas produit(s)</strong> ont un stock inférieur à 10 unités.
+        <a href="/Gestionnaire/Produits" class="alert-link">Voir les produits →</a>
+    </div>
+}
+
+<div class="quick-actions mt">
+    <h3 class="section-title">Actions rapides</h3>
+    <div class="actions-row">
+        <a href="/Gestionnaire/AjouterProduit" class="action-card">
+            <span class="action-icon">➕</span>
+            <span>Ajouter un produit</span>
+        </a>
+        <a href="/Gestionnaire/Ventes" class="action-card">
+            <span class="action-icon">📋</span>
+            <span>Voir toutes les ventes</span>
+        </a>
+        <a href="/Gestionnaire/Demandes" class="action-card">
+            <span class="action-icon">📩</span>
+            <span>Répondre aux demandes</span>
+        </a>
+        <a href="/Gestionnaire/Clients" class="action-card">
+            <span class="action-icon">👥</span>
+            <span>Gérer les clients</span>
+        </a>
+    </div>
+</div>

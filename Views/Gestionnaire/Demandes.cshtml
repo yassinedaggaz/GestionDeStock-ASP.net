@@ -1,0 +1,53 @@
+@model List<GestionDeStock.Models.Demande>
+@{
+    ViewData["Title"] = "Demandes";
+    ViewData["ActivePage"] = "Demandes";
+}
+
+<div class="page-header">
+    <h1 class="page-title">📩 Demandes des caissiers</h1>
+    <span class="badge-count">@Model.Count(d => d.Reponse == null) en attente</span>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Aucune demande reçue</h3>
+    </div>
+}
+else
+{
+    <div class="demandes-list">
+        @foreach (var d in Model)
+        {
+            <div class="demande-card @(d.Reponse != null ? "answered" : "pending")">
+                <div class="demande-meta">
+                    <span class="mono">#@d.IdDemande</span>
+                    <span class="demande-author">👤 @d.Caissier?.Prenom @d.Caissier?.Nom</span>
+                    <span class="demande-status @(d.Reponse != null ? "status-answered" : "status-pending")">
+                        @(d.Reponse != null ? "✓ Répondu" : "⏳ En attente")
+                    </span>
+                </div>
+                <p class="demande-message">@d.Message</p>
+
+                @if (d.Reponse != null)
+                {
+                    <div class="demande-reponse">
+                        <span class="reponse-label">Votre réponse :</span>
+                        <p>@d.Reponse</p>
+                    </div>
+                }
+                else
+                {
+                    <form method="post" action="/Gestionnaire/RepondreDemande" class="reponse-form">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="idDemande" value="@d.IdDemande" />
+                        <textarea name="reponse" class="form-input" rows="2" placeholder="Votre réponse..."></textarea>
+                        <button type="submit" class="btn btn-primary btn-sm-action">Envoyer la réponse</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,285 @@
+﻿@{
+    ViewData["Title"] = "Nouvelle Vente";
+    ViewData["ActivePage"] = "NouvelleVente";
+}
+
+<div class="page-header">
+    <h1 class="page-title">🛒 Nouvelle Vente</h1>
+    <p class="page-subtitle">Ajoutez des produits et enregistrez la vente</p>
+</div>
+
+<div class="vente-grid">
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Ajouter un produit</h3>
+        </div>
+        <div class="card-body">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Code Produit</label>
+                    <input type="number" id="inputIdProduit" class="form-input mono" placeholder="Ex: 1" min="1" />
+                    <span id="warnProduit" class="form-warning"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Quantité</label>
+                    <input type="number" id="inputQuantite" class="form-input" placeholder="Ex: 2" min="1" />
+                    <span id="warnQuantite" class="form-warning"></span>
+                </div>
+            </div>
+
+            <div id="detailProduit" class="produit-detail" style="display:none;">
+                <div class="detail-row"><span class="detail-label">Nom</span><span id="detailNom" class="detail-value"></span></div>
+                <div class="detail-row"><span class="detail-label">Description</span><span id="detailDesc" class="detail-value"></span></div>
+                <div class="detail-row"><span class="detail-label">Prix unitaire</span><span id="detailPrix" class="detail-value accent"></span></div>
+                <div class="detail-row"><span class="detail-label">Stock disponible</span><span id="detailStock" class="detail-value"></span></div>
+            </div>
+            <div id="produitIntrouvable" class="alert alert-error" style="display:none;">Produit introuvable.</div>
+
+            <button type="button" class="btn btn-secondary" onclick="ajouterProduit()">+ Ajouter à la vente</button>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3>Informations client</h3>
+        </div>
+        <div class="card-body">
+            <div class="form-group">
+                <label class="form-label">Numéro de téléphone</label>
+                <div class="input-with-btn">
+                    <input type="number" id="inputNumTel" class="form-input" placeholder="Ex: 24489782" />
+                    <button type="button" class="btn btn-outline" onclick="verifierClient()">Vérifier</button>
+                </div>
+                <span id="warnNumTel" class="form-warning"></span>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Nom</label>
+                    <input type="text" id="inputNom" class="form-input" placeholder="Nom" />
+                    <span id="warnNom" class="form-warning"></span>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Prénom</label>
+                    <input type="text" id="inputPrenom" class="form-input" placeholder="Prénom" />
+                    <span id="warnPrenom" class="form-warning"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt">
+    <div class="card-header">
+        <h3>Panier de vente</h3>
+        <span id="totalBadge" class="total-badge">Total : 0.000 DT</span>
+    </div>
+    <div class="card-body">
+        <table class="table" id="tableVente">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Produit</th>
+                    <th>Qté</th>
+                    <th>Prix unit.</th>
+                    <th>Total</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyVente">
+                <tr id="emptyRow">
+                    <td colspan="6" class="text-center text-muted">Aucun produit ajouté</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="vente-actions">
+            <button type="button" class="btn btn-outline" onclick="viderPanier()">🗑 Vider le panier</button>
+            <button type="button" class="btn btn-primary" onclick="enregistrerVente()">💾 Enregistrer la vente</button>
+        </div>
+    </div>
+</div>
+
+<div id="modalSucces" class="modal" style="display:none;">
+    <div class="modal-box">
+        <div class="modal-icon">✅</div>
+        <h3>Vente enregistrée !</h3>
+        <p id="modalMessage"></p>
+        <button class="btn btn-primary" onclick="fermerModal()">Nouvelle vente</button>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+let panier = [];
+
+// Recherche produit au changement d'ID
+document.getElementById('inputIdProduit').addEventListener('input', function () {
+    const id = parseInt(this.value);
+    if (!id || id < 1) {
+        document.getElementById('detailProduit').style.display = 'none';
+        document.getElementById('produitIntrouvable').style.display = 'none';
+        return;
+    }
+    fetch(`/Caissier/GetProduit?id=${id}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.success) {
+                document.getElementById('detailNom').textContent = data.name;
+                document.getElementById('detailDesc').textContent = data.description;
+                document.getElementById('detailPrix').textContent = data.prix.toFixed(3) + ' DT';
+                document.getElementById('detailStock').textContent = data.stock + ' unités';
+                document.getElementById('detailProduit').style.display = 'block';
+                document.getElementById('produitIntrouvable').style.display = 'none';
+            } else {
+                document.getElementById('detailProduit').style.display = 'none';
+                document.getElementById('produitIntrouvable').style.display = 'block';
+            }
+        });
+});
+
+function verifierClient() {
+    const numTel = parseInt(document.getElementById('inputNumTel').value);
+    if (!numTel) { document.getElementById('warnNumTel').textContent = 'Numéro requis.'; return; }
+    document.getElementById('warnNumTel').textContent = '';
+    fetch(`/Caissier/VerifClient?numTel=${numTel}`)
+        .then(r => r.json())
+        .then(data => {
+            if (data.found) {
+                document.getElementById('inputNom').value = data.nom;
+                document.getElementById('inputPrenom').value = data.prenom;
+                document.getElementById('inputNom').readOnly = true;
+                document.getElementById('inputPrenom').readOnly = true;
+            } else {
+                document.getElementById('inputNom').value = '';
+                document.getElementById('inputPrenom').value = '';
+                document.getElementById('inputNom').readOnly = false;
+                document.getElementById('inputPrenom').readOnly = false;
+                document.getElementById('warnNumTel').textContent = 'Nouveau client — remplissez nom et prénom.';
+            }
+        });
+}
+
+function ajouterProduit() {
+    const idInput = document.getElementById('inputIdProduit');
+    const qteInput = document.getElementById('inputQuantite');
+    const id = parseInt(idInput.value);
+    const qte = parseInt(qteInput.value);
+    let valid = true;
+
+    document.getElementById('warnProduit').textContent = '';
+    document.getElementById('warnQuantite').textContent = '';
+
+    if (!id || id < 1) { document.getElementById('warnProduit').textContent = 'Code produit requis.'; valid = false; }
+    if (!qte || qte < 1) { document.getElementById('warnQuantite').textContent = 'Quantité doit être ≥ 1.'; valid = false; }
+    if (!valid) return;
+
+    const detailNom = document.getElementById('detailNom').textContent;
+    const detailDesc = document.getElementById('detailDesc').textContent;
+    const detailPrixText = document.getElementById('detailPrix').textContent;
+    const detailStockText = document.getElementById('detailStock').textContent;
+
+    if (!detailNom) { document.getElementById('warnProduit').textContent = 'Produit introuvable.'; return; }
+
+    const prixUnit = parseFloat(detailPrixText.replace(' DT', ''));
+    const stockDispo = parseInt(detailStockText);
+
+    if (qte > stockDispo) { document.getElementById('warnQuantite').textContent = `Stock insuffisant (max: ${stockDispo}).`; return; }
+
+    const existant = panier.find(p => p.idProduit === id);
+    if (existant) {
+        existant.stock += qte;
+        existant.prixTotal = existant.prixUnitaire * existant.stock;
+    } else {
+        panier.push({ idProduit: id, name: detailNom, description: detailDesc, stock: qte, prixUnitaire: prixUnit, prixTotal: prixUnit * qte });
+    }
+
+    idInput.value = '';
+    qteInput.value = '';
+    document.getElementById('detailProduit').style.display = 'none';
+    renderPanier();
+}
+
+function renderPanier() {
+    const tbody = document.getElementById('tbodyVente');
+    const emptyRow = document.getElementById('emptyRow');
+
+    if (panier.length === 0) {
+        tbody.innerHTML = '<tr id="emptyRow"><td colspan="6" class="text-center text-muted">Aucun produit ajouté</td></tr>';
+        document.getElementById('totalBadge').textContent = 'Total : 0.000 DT';
+        return;
+    }
+
+    let html = '';
+    let total = 0;
+    panier.forEach((p, i) => {
+        total += p.prixTotal;
+        html += `<tr>
+            <td><span class="mono">${p.idProduit}</span></td>
+            <td><strong>${p.name}</strong><br><small class="text-muted">${p.description}</small></td>
+            <td>${p.stock}</td>
+            <td>${p.prixUnitaire.toFixed(3)} DT</td>
+            <td><strong>${p.prixTotal.toFixed(3)} DT</strong></td>
+            <td><button class="btn-icon" onclick="retirerProduit(${i})">✕</button></td>
+        </tr>`;
+    });
+    tbody.innerHTML = html;
+    document.getElementById('totalBadge').textContent = `Total : ${total.toFixed(3)} DT`;
+}
+
+function retirerProduit(index) {
+    panier.splice(index, 1);
+    renderPanier();
+}
+
+function viderPanier() {
+    panier = [];
+    renderPanier();
+}
+
+function enregistrerVente() {
+    const numTel = parseInt(document.getElementById('inputNumTel').value);
+    const nom = document.getElementById('inputNom').value.trim();
+    const prenom = document.getElementById('inputPrenom').value.trim();
+
+    document.getElementById('warnNumTel').textContent = '';
+    document.getElementById('warnNom').textContent = '';
+    document.getElementById('warnPrenom').textContent = '';
+
+    let valid = true;
+    if (!numTel) { document.getElementById('warnNumTel').textContent = 'Numéro de téléphone requis.'; valid = false; }
+    if (!nom) { document.getElementById('warnNom').textContent = 'Nom requis.'; valid = false; }
+    if (!prenom) { document.getElementById('warnPrenom').textContent = 'Prénom requis.'; valid = false; }
+    if (panier.length === 0) { alert('Le panier est vide.'); valid = false; }
+    if (!valid) return;
+
+    const payload = { numTel, nom, prenom, produits: panier };
+
+    fetch('/Caissier/SaveVente', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('modalMessage').textContent = data.message;
+            document.getElementById('modalSucces').style.display = 'flex';
+        } else {
+            alert('Erreur : ' + data.message);
+        }
+    });
+}
+
+function fermerModal() {
+    document.getElementById('modalSucces').style.display = 'none';
+    panier = [];
+    renderPanier();
+    document.getElementById('inputNumTel').value = '';
+    document.getElementById('inputNom').value = '';
+    document.getElementById('inputPrenom').value = '';
+    document.getElementById('inputNom').readOnly = false;
+    document.getElementById('inputPrenom').readOnly = false;
+}
+</script>
+}

@@ -1,0 +1,89 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Itech Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body>
+    @{
+        var role = Context.Session.GetString("UserRole");
+        var nom = Context.Session.GetString("UserNom");
+    }
+
+    @if (role != null)
+    {
+        <nav class="sidebar">
+            <div class="sidebar-brand">
+                <span class="brand-icon">📦</span>
+                <span class="brand-text">Itech Store</span>
+            </div>
+
+            <div class="sidebar-user">
+                <div class="user-avatar">@(nom?.Substring(0,1).ToUpper())</div>
+                <div class="user-info">
+                    <span class="user-name">@nom</span>
+                    <span class="user-role @(role == "Caissier" ? "role-caissier" : "role-gestionnaire")">@role</span>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                @if (role == "Caissier")
+                {
+                    <li><a href="/Caissier" class="@(ViewData["ActivePage"]?.ToString() == "NouvelleVente" ? "active" : "")">
+                        <span class="nav-icon">🛒</span> Nouvelle Vente
+                    </a></li>
+                    <li><a href="/Caissier/Ventes" class="@(ViewData["ActivePage"]?.ToString() == "Ventes" ? "active" : "")">
+                        <span class="nav-icon">📋</span> Mes Ventes
+                    </a></li>
+                    <li><a href="/Caissier/Demandes" class="@(ViewData["ActivePage"]?.ToString() == "Demandes" ? "active" : "")">
+                        <span class="nav-icon">✉️</span> Mes Demandes
+                    </a></li>
+                }
+                else if (role == "Gestionnaire")
+                {
+                    <li><a href="/Gestionnaire" class="@(ViewData["ActivePage"]?.ToString() == "Dashboard" ? "active" : "")">
+                        <span class="nav-icon">📊</span> Tableau de bord
+                    </a></li>
+                    <li><a href="/Gestionnaire/Produits" class="@(ViewData["ActivePage"]?.ToString() == "Produits" ? "active" : "")">
+                        <span class="nav-icon">📦</span> Produits
+                    </a></li>
+                    <li><a href="/Gestionnaire/Ventes" class="@(ViewData["ActivePage"]?.ToString() == "Ventes" ? "active" : "")">
+                        <span class="nav-icon">💰</span> Toutes les Ventes
+                    </a></li>
+                    <li><a href="/Gestionnaire/Clients" class="@(ViewData["ActivePage"]?.ToString() == "Clients" ? "active" : "")">
+                        <span class="nav-icon">👥</span> Clients
+                    </a></li>
+                    <li><a href="/Gestionnaire/Demandes" class="@(ViewData["ActivePage"]?.ToString() == "Demandes" ? "active" : "")">
+                        <span class="nav-icon">📩</span> Demandes
+                    </a></li>
+                }
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="/Login/Logout" class="btn-logout">
+                    <span>⬅</span> Déconnexion
+                </a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success">✓ @TempData["Success"]</div>
+            }
+            @RenderBody()
+        </main>
+    }
+    else
+    {
+        @RenderBody()
+    }
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

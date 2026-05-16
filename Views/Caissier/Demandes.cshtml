@@ -1,0 +1,56 @@
+@model List<GestionDeStock.Models.Demande>
+@{
+    ViewData["Title"] = "Mes Demandes";
+    ViewData["ActivePage"] = "Demandes";
+}
+
+<div class="page-header">
+    <h1 class="page-title">✉️ Mes Demandes</h1>
+    <p class="page-subtitle">Envoyez une demande au gestionnaire de stock</p>
+</div>
+
+<div class="card mb">
+    <div class="card-header"><h3>Nouvelle demande</h3></div>
+    <div class="card-body">
+        <form method="post" action="/Caissier/EnvoyerDemande">
+            @Html.AntiForgeryToken()
+            <div class="form-group">
+                <label class="form-label">Votre message</label>
+                <textarea name="message" class="form-input" rows="3" placeholder="Ex: Besoin de réapprovisionner le produit X..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Envoyer la demande</button>
+        </form>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <h3>Aucune demande envoyée</h3>
+    </div>
+}
+else
+{
+    <div class="demandes-list">
+        @foreach (var d in Model)
+        {
+            <div class="demande-card @(d.Reponse != null ? "answered" : "pending")">
+                <div class="demande-meta">
+                    <span class="demande-id mono">#@d.IdDemande</span>
+                    <span class="demande-status @(d.Reponse != null ? "status-answered" : "status-pending")">
+                        @(d.Reponse != null ? "✓ Répondu" : "⏳ En attente")
+                    </span>
+                </div>
+                <p class="demande-message">@d.Message</p>
+                @if (d.Reponse != null)
+                {
+                    <div class="demande-reponse">
+                        <span class="reponse-label">Réponse du gestionnaire :</span>
+                        <p>@d.Reponse</p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

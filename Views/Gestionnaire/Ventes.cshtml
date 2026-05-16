@@ -1,0 +1,53 @@
+@model List<GestionDeStock.Models.Vente>
+@{
+    ViewData["Title"] = "Toutes les Ventes";
+    ViewData["ActivePage"] = "Ventes";
+}
+
+<div class="page-header">
+    <h1 class="page-title">💰 Toutes les Ventes</h1>
+    <div class="stat-inline">CA Total : <strong>@Model.Sum(v => v.Prix).ToString("F3") DT</strong></div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">📋</div>
+        <h3>Aucune vente enregistrée</h3>
+    </div>
+}
+else
+{
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Date & Heure</th>
+                    <th>Caissier</th>
+                    <th>Client</th>
+                    <th>Produits</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var v in Model)
+                {
+                    <tr>
+                        <td><span class="mono">#@v.IdVente</span></td>
+                        <td>@v.DateHeure.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@v.Caissier?.Prenom @v.Caissier?.Nom</td>
+                        <td>@v.Client?.Prenom @v.Client?.Nom</td>
+                        <td>
+                            @foreach (var vp in v.VenteProduits)
+                            {
+                                <div class="produit-chip">@vp.Produit?.Name × @vp.Quantite</div>
+                            }
+                        </td>
+                        <td><strong class="accent">@v.Prix.ToString("F3") DT</strong></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,72 @@
+﻿@{
+    ViewData["Title"] = "Connexion";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Connexion — Itech Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body class="login-body">
+
+<div class="login-container">
+    <div class="login-left">
+        <div class="login-brand">
+            <span class="brand-icon-lg">📦</span>
+            <h1 class="brand-title">Itech Store</h1>
+            <p class="brand-subtitle">Système de Gestion de Stock</p>
+            <p class="brand-subtitle">Itech Store Nabeul</p>
+        </div>
+        <div class="login-decoration">
+            <div class="deco-circle c1"></div>
+            <div class="deco-circle c2"></div>
+            <div class="deco-circle c3"></div>
+        </div>
+    </div>
+
+    <div class="login-right">
+        <div class="login-card">
+            <h2 class="login-title">Bienvenue</h2>
+            <p class="login-desc">Entrez votre code d'authentification pour accéder à votre espace.</p>
+
+            @if (ViewBag.Error != null)
+            {
+                <div class="alert alert-error">⚠ @ViewBag.Error</div>
+            }
+
+            <form method="post" action="/Login/Login">
+                @Html.AntiForgeryToken()
+                <div class="form-group">
+                    <label class="form-label" for="codeAuth">Code d'authentification</label>
+                    <input type="text"
+                           id="codeAuth"
+                           name="codeAuth"
+                           class="form-input mono"
+                           placeholder="Code d'authentification"
+                           autocomplete="off"
+                           autofocus />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">
+                    Se connecter →
+                </button>
+            </form>
+
+            <!-- <div class="login-hint">
+                <p class="hint-title">Comptes de démonstration</p>
+                <div class="hint-codes">
+                    <span class="code-badge caissier">C001 — Caissier</span>
+                    <span class="code-badge caissier">C002 — Caissier</span>
+                    <span class="code-badge gestionnaire">G001 — Gestionnaire</span>
+                </div>
+            </div> -->
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

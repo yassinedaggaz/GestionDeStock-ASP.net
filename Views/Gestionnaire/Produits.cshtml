@@ -1,0 +1,69 @@
+@model List<GestionDeStock.Models.Produit>
+@{
+    ViewData["Title"] = "Produits";
+    ViewData["ActivePage"] = "Produits";
+}
+
+<div class="page-header">
+    <h1 class="page-title">📦 Produits</h1>
+    <a href="/Gestionnaire/AjouterProduit" class="btn btn-primary">+ Ajouter</a>
+</div>
+
+<form method="get" class="search-bar mb">
+    <input type="text" name="search" value="@ViewBag.Search" class="form-input" placeholder="Rechercher un produit..." />
+    <button type="submit" class="btn btn-outline">Rechercher</button>
+    @if (ViewBag.Search != null)
+    {
+        <a href="/Gestionnaire/Produits" class="btn btn-ghost">✕ Effacer</a>
+    }
+</form>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h3>Aucun produit trouvé</h3>
+        <a href="/Gestionnaire/AjouterProduit" class="btn btn-primary">Ajouter un produit</a>
+    </div>
+}
+else
+{
+    <div class="card">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th>Stock</th>
+                    <th>Prix (DT)</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model)
+                {
+                    <tr class="@(p.Stock < 10 ? "row-warning" : "")">
+                        <td><span class="mono">#@p.IdProduit</span></td>
+                        <td><strong>@p.Name</strong></td>
+                        <td class="text-muted">@p.Description</td>
+                        <td>
+                            <span class="stock-badge @(p.Stock < 10 ? "stock-low" : p.Stock < 20 ? "stock-medium" : "stock-ok")">
+                                @p.Stock
+                            </span>
+                        </td>
+                        <td><strong>@p.Prix.ToString("F3")</strong></td>
+                        <td class="actions-cell">
+                            <a href="/Gestionnaire/EditerProduit/@p.IdProduit" class="btn-sm btn-outline">✏ Éditer</a>
+                            <form method="post" action="/Gestionnaire/SupprimerProduit/@p.IdProduit" style="display:inline"
+                                  onsubmit="return confirm('Supprimer @p.Name ?')">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn-sm btn-danger">🗑</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
